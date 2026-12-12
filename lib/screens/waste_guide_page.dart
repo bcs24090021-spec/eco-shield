@@ -63,7 +63,7 @@ class _WasteGuidePageState extends State<WasteGuidePage> {
   }
 
   Widget _popularCard(Waste item) {
-    final saved = _savedIds.contains('waste-' + item.name);
+    final saved = _savedIds.contains('waste-${item.name}');
     return DecoratedBox(
       decoration: BoxDecoration(color: item.color.withValues(alpha: .13), borderRadius: BorderRadius.circular(22)),
       child: Padding(
@@ -83,9 +83,9 @@ class _WasteGuidePageState extends State<WasteGuidePage> {
   }
 
   Widget _guideListCard(Waste item) {
-    final saved = _savedIds.contains('waste-' + item.name);
-    return Card(child: ListTile(leading: CircleAvatar(backgroundColor: item.color.withValues(alpha: .12), child: Icon(item.icon, color: item.color)), title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Text(item.category + '\n' + item.tip, maxLines: 2, overflow: TextOverflow.ellipsis), isThreeLine: true, trailing: IconButton(onPressed: () => _save(item), icon: Icon(saved ? Icons.bookmark : Icons.bookmark_add_outlined, color: saved ? Colors.black : null), tooltip: saved ? 'Saved for offline' : 'Save for offline')));
+    final saved = _savedIds.contains('waste-${item.name}');
+    return Card(child: ListTile(leading: CircleAvatar(backgroundColor: item.color.withValues(alpha: .12), child: Icon(item.icon, color: item.color)), title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Text('${item.category}\n${item.tip}', maxLines: 2, overflow: TextOverflow.ellipsis), isThreeLine: true, trailing: IconButton(onPressed: () => _save(item), icon: Icon(saved ? Icons.bookmark : Icons.bookmark_add_outlined, color: saved ? Colors.black : null), tooltip: saved ? 'Saved for offline' : 'Save for offline')));
   }
 
-  Future<void> _save(Waste item) async { await _cache.saveWaste(item); if (!mounted) return; setState(() => _savedIds.add('waste-' + item.name)); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(item.name + ' saved for offline.'))); }
+  Future<void> _save(Waste item) async { await _cache.saveWaste(item); if (!mounted) return; setState(() => _savedIds.add('waste-${item.name}')); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${item.name} saved for offline.'))); }
 }
