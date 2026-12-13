@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../data/app_data.dart';
@@ -12,9 +13,33 @@ class CacheService {
 
   Future<void> cacheReferenceData() async {
     final db = await _database();
-    final payload = jsonEncode({'waste': wasteItems.map((item) => {'name': item.name, 'category': item.category, 'tip': item.tip}).toList(), 'points': recyclingPoints.map((point) => {'name': point.name, 'address': point.address, 'latitude': point.latitude, 'longitude': point.longitude}).toList()});
-    await db.insert('cache_entries', {'cache_key': 'waste_and_points', 'payload': payload, 'saved_at': DateTime.now().millisecondsSinceEpoch}, conflictAlgorithm: ConflictAlgorithm.replace);
-    await db.close();
+
+    final payload = jsonEncode({
+      'waste': wasteItems.map((item) => {
+        'name': item.name,
+        'category': item.category,
+        'tip': item.tip,
+        'color': item.color.toARGB32(),
+      }).toList(),
+      'points': recyclingPoints.map((point) => {
+        'name': point.name,
+        'address': point.address,
+        'latitude': point.latitude,
+        'longitude': point.longitude,
+        'accepts': point.accepts,
+        'phoneNumber': point.phoneNumber,
+      }).toList(),
+    });
+
+    await db.insert(
+      'cache_entries',
+      {
+        'cache_key': 'waste_and_points',
+        'payload': payload,
+        'saved_at': DateTime.now().millisecondsSinceEpoch,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> saveWaste(Waste item) => _save(SavedItem(id: 'waste-${item.name}', type: 'waste', title: item.name, subtitle: item.category, details: item.tip, savedAt: DateTime.now()));
@@ -22,5 +47,73 @@ class CacheService {
   Future<void> _save(SavedItem item) async { final db = await _database(); await db.insert('saved_items', {'id': item.id, 'type': item.type, 'title': item.title, 'subtitle': item.subtitle, 'details': item.details, 'saved_at': item.savedAt.millisecondsSinceEpoch}, conflictAlgorithm: ConflictAlgorithm.replace); await db.close(); }
   Future<List<SavedItem>> savedItems(String type) async { final db = await _database(); final rows = await db.query('saved_items', where: 'type = ?', whereArgs: [type], orderBy: 'saved_at DESC'); await db.close(); return rows.map(SavedItem.fromMap).toList(); }
   Future<bool> isSaved(String id) async { final db = await _database(); final rows = await db.query('saved_items', columns: ['id'], where: 'id = ?', whereArgs: [id], limit: 1); await db.close(); return rows.isNotEmpty; }
+
+  Future<bool> loadReferenceData() async {
+    final db = await _database();
+
+    final rows = await db.query(
+      'cache_entries',
+      where: 'cache_key = ?',
+      whereArgs: ['waste_and_points'],
+      limit: 1,
+    );
+
+    if (rows.isEmpty) return false;
+
+    final data = jsonDecode(
+      rows.first['payload'] as String,
+    ) as Map<String, dynamic>;
+
+    final cachedWaste = (data['waste'] as List).map<Waste>((item) {
+      final category = item['category'] as String;
+
+      return Waste(
+        item['name'] as String,
+        category,
+        item['tip'] as String,
+        _wasteIcon(category),
+        Color(item['color'] as int? ?? 0xFF2E7D32),
+      );
+    }).toList();
+
+    final cachedPoints =
+    (data['points'] as List).map<RecyclingPoint>((point) {
+      return RecyclingPoint(
+        point['name'] as String,
+        point['address'] as String,
+        'Distance unavailable',
+        List<String>.from(point['accepts'] ?? []),
+        (point['latitude'] as num).toDouble(),
+        (point['longitude'] as num).toDouble(),
+        point['phoneNumber'] as String? ?? 'Not listed',
+      );
+    }).toList();
+
+    wasteItems = cachedWaste;
+    recyclingPoints = cachedPoints;
+
+    return true;
+  }
+
+  IconData _wasteIcon(String category) {
+    final value = category.toLowerCase();
+
+    if (value.contains('plastic') ||
+        value.contains('metal')) {
+      return Icons.local_drink_outlined;
+    }
+
+    if (value.contains('paper')) {
+      return Icons.inventory_2_outlined;
+    }
+
+    if (value.contains('compost') ||
+        value.contains('food')) {
+      return Icons.restaurant_outlined;
+    }
+
+    return Icons.recycling;
+  }
+
   Future<void> removeSaved(String id) async { final db = await _database(); await db.delete('saved_items', where: 'id = ?', whereArgs: [id]); await db.close(); }
 }

@@ -27,12 +27,37 @@ class _EcoShieldAppState extends State<EcoShieldApp> {
   bool _showWelcome = true;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   bool _offlineDialogShown = false;
+  Timer? _notificationTimer;
 
   @override
-  void initState() { super.initState(); _viewModel.initialize(); _monitorConnectivity(); }
+  void initState() {
+    super.initState();
+
+    _viewModel.initialize().then((_) {
+      if (mounted) {
+        _viewModel.checkNotifications();
+      }
+    });
+
+    _monitorConnectivity();
+
+    _notificationTimer = Timer.periodic(
+      const Duration(seconds: 15),
+          (_) {
+        if (mounted) {
+          _viewModel.checkNotifications();
+        }
+      },
+    );
+  }
 
   @override
-  void dispose() { _connectivitySubscription?.cancel(); _viewModel.dispose(); super.dispose(); }
+  void dispose() {
+    _notificationTimer?.cancel();
+    _connectivitySubscription?.cancel();
+    _viewModel.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -68,7 +93,14 @@ class _EcoShieldAppState extends State<EcoShieldApp> {
     _connectivitySubscription = connectivity.onConnectivityChanged.listen(_handleConnectivity);
   }
   void _handleConnectivity(List<ConnectivityResult> results) {
-    if (!results.contains(ConnectivityResult.none)) { _offlineDialogShown = false; return; }
+    if (!results.contains(ConnectivityResult.none)) {
+      if (_offlineDialogShown) {
+        _offlineDialogShown = false;
+        _viewModel.refreshReferenceData();
+      }
+      return;
+    }
+
     if (_offlineDialogShown || _navigatorKey.currentContext == null) return;
     _offlineDialogShown = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {

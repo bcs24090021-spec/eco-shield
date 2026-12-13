@@ -37,7 +37,7 @@ class _WasteGuidePageState extends State<WasteGuidePage> {
           const Text('Swipe to explore commonly searched items.', style: TextStyle(color: muted)),
           const SizedBox(height: 16),
           SizedBox(
-            height: 218,
+            height: 260,
             child: PageView.builder(
               controller: _pageController,
               itemCount: wasteItems.length,

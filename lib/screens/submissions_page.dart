@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import '../models/waste.dart';
@@ -44,8 +43,22 @@ class SubmissionsPage extends StatelessWidget {
   }
 
   Widget _submissionCard(BuildContext context, Submission submission) {
-    final hasImage = submission.imagePath != null && File(submission.imagePath!).existsSync();
+    final hasImage = submission.imagePath != null;
     final statusColor = submission.reviewed ? green : const Color(0xFFE19A16);
-    return Card(color: Colors.white, elevation: 0, margin: const EdgeInsets.only(bottom: 12), child: InkWell(borderRadius: BorderRadius.circular(12), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SubmissionDetailPage(submission: submission))), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [ClipRRect(borderRadius: BorderRadius.circular(12), child: Container(width: 68, height: 68, color: const Color(0xFFE8F2EA), child: hasImage ? Image.file(File(submission.imagePath!), fit: BoxFit.cover) : const Icon(Icons.inventory_2_outlined, color: green))), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(submission.item, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)), const SizedBox(height: 4), Text('Submitted ${submission.submittedAt.day}/${submission.submittedAt.month}/${submission.submittedAt.year}', style: const TextStyle(fontSize: 12, color: muted)), const SizedBox(height: 8), Row(children: [Icon(submission.reviewed ? Icons.verified_outlined : Icons.schedule_outlined, color: statusColor, size: 17), const SizedBox(width: 5), Expanded(child: Text(submission.status, style: TextStyle(fontWeight: FontWeight.w700, color: statusColor)))]),])), const Icon(Icons.chevron_right, color: muted)]))));
+    return Card(color: Colors.white, elevation: 0, margin: const EdgeInsets.only(bottom: 12), child: InkWell(borderRadius: BorderRadius.circular(12), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SubmissionDetailPage(submission: submission))), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [ClipRRect(borderRadius: BorderRadius.circular(12), child: Container(width: 68, height: 68, color: const Color(0xFFE8F2EA), child: hasImage ?
+    Image.network(
+      submission.imagePath!,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      errorBuilder: (context, error, stackTrace) =>
+      const Center(
+        child: Icon(
+          Icons.inventory_2_outlined,
+          size: 80,
+          color: green,
+        ),
+      ),
+    )
+        : const Icon(Icons.inventory_2_outlined, color: green))), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(submission.item, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)), const SizedBox(height: 4), Text('Submitted ${submission.submittedAt.day}/${submission.submittedAt.month}/${submission.submittedAt.year}', style: const TextStyle(fontSize: 12, color: muted)), const SizedBox(height: 8), Row(children: [Icon(submission.reviewed ? Icons.verified_outlined : Icons.schedule_outlined, color: statusColor, size: 17), const SizedBox(width: 5), Expanded(child: Text(submission.status, style: TextStyle(fontWeight: FontWeight.w700, color: statusColor)))]),])), const Icon(Icons.chevron_right, color: muted)]))));
   }
 }
