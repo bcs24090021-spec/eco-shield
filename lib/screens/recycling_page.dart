@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/app_data.dart';
@@ -17,17 +18,94 @@ class _RecyclingPageState extends State<RecyclingPage> {
   final _cache = CacheService();
   final _locationService = LocationService();
   final Set<String> _savedIds = {};
-  List<RecyclingPoint> _points = recyclingPoints;
+  List<RecyclingPoint> _points = recyclingPoints.map((point) {
+    return RecyclingPoint(
+      point.name,
+      point.address,
+      'Distance unavailable',
+      point.accepts,
+      point.latitude,
+      point.longitude,
+      point.phoneNumber,
+    );
+  }).toList();
   bool _showMap = true;
   String? _navigatingPointName;
 
-  @override void initState() { super.initState(); _loadSaved(); }
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+    _calculateDistances();
+  }
+
+  Future<void> _calculateDistances() async {
+    try {
+      final position =
+      await _locationService.currentPosition();
+
+      final sortedPoints = [...recyclingPoints];
+
+      double distanceTo(RecyclingPoint point) {
+        return Geolocator.distanceBetween(
+          position.latitude,
+          position.longitude,
+          point.latitude,
+          point.longitude,
+        );
+      }
+
+      sortedPoints.sort(
+            (a, b) => distanceTo(a).compareTo(distanceTo(b)),
+      );
+
+      final updatedPoints = sortedPoints.map((point) {
+        final distanceKm = distanceTo(point) / 1000;
+
+        return RecyclingPoint(
+          point.name,
+          point.address,
+          '${distanceKm.toStringAsFixed(1)} km',
+          point.accepts,
+          point.latitude,
+          point.longitude,
+          point.phoneNumber,
+        );
+      }).toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _points = updatedPoints;
+      });
+    } catch (error) {
+      debugPrint('Location unavailable: $error');
+
+      if (!mounted) return;
+
+      setState(() {
+        _points = recyclingPoints.map((point) {
+          return RecyclingPoint(
+            point.name,
+            point.address,
+            'Distance unavailable',
+            point.accepts,
+            point.latitude,
+            point.longitude,
+            point.phoneNumber,
+          );
+        }).toList();
+      });
+    }
+  }
+
+
   Future<void> _loadSaved() async { final items = await _cache.savedItems('point'); if (mounted) setState(() => _savedIds.addAll(items.map((item) => item.id))); }
 
   @override Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
     _header(), const SizedBox(height: 18),
     SegmentedButton<bool>(segments: const [ButtonSegment(value: true, icon: Icon(Icons.map_outlined), label: Text('Map')), ButtonSegment(value: false, icon: Icon(Icons.format_list_bulleted), label: Text('List'))], selected: {_showMap}, onSelectionChanged: (value) => setState(() => _showMap = value.first)),
-    if (_showMap) ...[const SizedBox(height: 14), SizedBox(height: 250, child: ClipRRect(borderRadius: BorderRadius.circular(22), child: FlutterMap(options: const MapOptions(initialCenter: LatLng(2.3040, 111.8240), initialZoom: 12), children: [TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.ecoshield'), MarkerLayer(markers: recyclingPoints.map(_namedMarker).toList())])))],
+    if (_showMap) ...[const SizedBox(height: 14), SizedBox(height: 250, child: ClipRRect(borderRadius: BorderRadius.circular(22), child: FlutterMap(options: const MapOptions(initialCenter: LatLng(2.3040, 111.8240), initialZoom: 12), children: [TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'com.example.ecoshield'), MarkerLayer(markers: _points.map(_namedMarker).toList())])))],
     const SizedBox(height: 18), ..._points.map(_pointCard),
   ]);
 

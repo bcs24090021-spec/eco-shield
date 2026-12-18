@@ -1,0 +1,121 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>EcoShield Sibu | Admin</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <strong>EcoShield Sibu · Admin Portal</strong>
+    <button id="logout" hidden>Sign out</button>
+</header>
+
+<main>
+
+    <p id="message" role="status"></p>
+
+    <!-- Session restoration loading screen -->
+    <section id="loading" aria-live="polite">
+        <div style="
+            max-width: 440px;
+            margin: 60px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 18px;
+            text-align: center;
+        ">
+            <h2>EcoShield Sibu</h2>
+            <p id="loadingText">
+                Checking administrator session...
+            </p>
+
+            <progress aria-label="Loading"></progress>
+
+            <div>
+                <button id="retry" hidden>
+                    Try again
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Administrator sign-in page -->
+    <section id="login" hidden>
+
+        <h1>Administrator sign in</h1>
+
+        <form id="loginForm">
+
+            <label>
+                Email
+                <input
+                        id="email"
+                        type="email"
+                        required
+                        autocomplete="username">
+            </label>
+
+            <label>
+                Password
+                <input
+                        id="password"
+                        type="password"
+                        required
+                        autocomplete="current-password">
+            </label>
+
+            <button>Sign in</button>
+
+        </form>
+
+    </section>
+
+    <!-- Administrator dashboard -->
+    <section id="dashboard" hidden>
+
+        <h1>Submission dashboard</h1>
+
+        <div id="stats"></div>
+
+        <div class="toolbar">
+
+            <label>
+                Status
+                <select id="filter">
+                    <option value="all">
+                        All submissions
+                    </option>
+                    <option value="pending">
+                        Pending
+                    </option>
+                    <option value="suitable">
+                        Suitable
+                    </option>
+                    <option value="not_suitable">
+                        Not suitable
+                    </option>
+                </select>
+            </label>
+
+            <button id="refresh">Refresh</button>
+
+        </div>
+
+        <div id="items"></div>
+
+    </section>
+
+</main>
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>

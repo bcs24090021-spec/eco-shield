@@ -46,6 +46,8 @@ dependencies:
   crypto: ^3.0.8
   url_launcher: ^6.3.3
   connectivity_plus: ^7.3.1
+  supabase_flutter: ^2.18.5
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:
@@ -69,16 +71,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/images/welcome_recycling.png
-    - assets/images/ecoshield_logo.png
-    - assets/images/1.png
-    - assets/images/manifying-recycling.png
-    - assets/images/no-wifi.png
-    - assets/images/recycling-center.png
-    - assets/images/Recycling submissions folder with status.png
-    - assets/images/Eco submissions folder with clock and checkmark.png
-    - assets/images/Empty recycling submission tray.png
-    - assets/images/Magnifying Glass Checking a Recyclable Bottle.png
+    - assets/images/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
