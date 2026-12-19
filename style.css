@@ -1,0 +1,65 @@
+﻿@font-face{font-family:Manrope;src:url(manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}
+:root{font-family:Manrope,Arial,sans-serif;color:#103c2e;background:#f9fbf5;--green:#10734e;--soft:#4f675e}
+body{margin:0 auto;max-width:1290px;padding:0 6%}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #af6900;outline-offset:6px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header,footer,.brand,header a,.platform,.button,.get{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:22px 0}
+.brand{margin-left:-6px;font-size:23px;font-weight:800;letter-spacing:-1px}
+.brand span{color:var(--green);margin-left:5px}
+.brand img{margin-right:4px}
+header a{gap:6px;text-decoration:none;font-size:15px;font-weight:750}
+header a:hover{text-decoration:underline}
+header svg{width:17px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;padding:2% 0 6%;gap:2%}
+.platform{color:var(--green);gap:9px;font-weight:800;letter-spacing:1.6px;font-size:13px;text-transform:uppercase}
+.platform svg{width:24px;height:24px;stroke-width:1.5}
+h1{font-size:clamp(50px,5.9vw,83px);line-height:1.07;letter-spacing:-.066em;margin:.27em 0 .45em;font-weight:800}
+h1 span{color:var(--green);position:relative;white-space:nowrap}
+h1 svg{position:absolute;left:0;width:103%;height:23%;bottom:-10%}
+.intro{font-size:clamp(17px,1.45vw,21px);line-height:1.65;color:var(--soft);max-width:24em;margin:0}
+.get{gap:32px;margin-top:40px;text-align:center}
+.button{background:var(--green);color:white;justify-content:center;font-size:19px;gap:13px;padding:19px 34px;font-weight:800;border-radius:17px;box-shadow:0 6px 0 #094e36;text-decoration:none}
+.button svg{width:24px;height:24px}
+.button:hover{background:#095d3f}
+.button:active{transform:translateY(4px);box-shadow:0 2px 0 #094e36}
+.meta,figcaption{font-size:13px;color:var(--soft);font-weight:650}
+.meta{margin:21px 0 0}
+figure{margin:0;border-left:1px solid #d0dfd4;padding-left:30px}
+figure img{display:block;margin:auto;border:1px solid #dae6de;border-radius:12px;background:white;padding:3px}
+figcaption{margin-top:5px;font-size:12px}
+.preview{position:relative;display:grid;place-items:center;aspect-ratio:520/640}
+.art{position:absolute;inset:0;width:100%;height:100%}
+.phone{width:52%;line-height:0;position:relative;transform:rotate(6deg);padding:1.55%;border-radius:14%/7%;background:#132622;box-shadow:inset 0 0 0 2px #40564f,0 0 0 2px #10261e,0 3px 0 3px #677c73,8px 25px 42px #18463335}
+.phone{overflow:hidden;border:7px solid #132622;padding:0}
+.phone img{width:100%;height:auto;margin-top:-6%;border-radius:12%/5.4%}
+#install{border-block:1px solid #d3e3d7;padding:44px 0 52px}
+h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.05em;margin:0 0 32px}
+ol{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;list-style:none;padding:0;margin:0;counter-reset:steps}
+li{counter-increment:steps;position:relative;padding-left:46px}
+li:before{content:counter(steps);display:grid;place-items:center;background:#d9eedb;color:#10563c;position:absolute;top:-2px;left:0;width:34px;height:34px;border-radius:50%;font-weight:800}
+h3{margin:0 0 8px;font-size:19px;letter-spacing:-.03em}
+li p{line-height:1.6;color:var(--soft);margin:0;font-size:15px}
+footer{font-size:14px;font-weight:700;color:var(--soft)}
+@media(max-width:990px){
+  body{padding:0 5%}.get{gap:16px}figure{padding-left:16px}.button{padding:17px 24px}
+  ol{gap:3%}
+}
+@media(max-width:860px){
+  figure{display:none}h1{font-size:5.9vw}.intro{font-size:16px}.get{margin-top:26px}
+  .hero{padding-block:5% 9%}ol{grid-template-columns:1fr;gap:27px}
+}
+@media(max-width:700px){
+  body{padding:0 6%}header{padding:16px 0}.brand{font-size:18px}.brand img{width:40px;height:40px}
+  header a{font-size:13px;gap:2px}
+  .hero{display:flex;flex-direction:column;gap:42px;padding:36px 0 52px;text-align:center}
+  .platform,.get{justify-content:center}.platform{font-size:12px}
+  h1{font-size:clamp(36px,10.7vw,64px);margin-bottom:.58em}
+  .intro{margin:auto;font-size:17px}.preview{width:min(95%,380px)}.button{padding:17px 38px}
+  #install{padding:34px 0}.meta{font-size:12px}
+}
+@media(max-width:370px){
+  .brand{font-size:16px}.brand img{width:34px;height:34px}header svg{display:none}
+}
