@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/saved_item.dart';
+import '../models/waste.dart';
+import 'waste_guide_detail_page.dart';
 import '../services/cache_service.dart';
 import '../theme.dart';
 
@@ -33,5 +35,12 @@ class _OfflineSavedItemsPageState extends State<OfflineSavedItemsPage> with Sing
 
   Widget _emptyState() => const Center(child: Padding(padding: EdgeInsets.all(32), child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.bookmark_border, size: 56, color: green), SizedBox(height: 12), Text('No saved items yet', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: ink)), SizedBox(height: 8), Text('Connect to the internet and save items to view them offline.', textAlign: TextAlign.center, style: TextStyle(color: muted))])));
 
-  Widget _savedCard(SavedItem item) => Card(child: ListTile(leading: Icon(item.type == 'waste' ? Icons.recycling_outlined : Icons.location_on_outlined, color: green), title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.subtitle), const SizedBox(height: 3), Text(item.details)]), isThreeLine: true, trailing: IconButton(icon: const Icon(Icons.bookmark_remove_outlined), tooltip: 'Remove saved item', onPressed: () async { await _cache.removeSaved(item.id); if (mounted) setState(() => _refresh++); })));
+  Widget _savedCard(SavedItem item) => Card(child: ListTile(
+    onTap: item.type == 'waste'
+        ? () => WasteGuideDetailPage.open(
+              context,
+              Waste(item.title, item.subtitle, item.details, Icons.recycling, green),
+            )
+        : null,
+    leading: Icon(item.type == 'waste' ? Icons.recycling_outlined : Icons.location_on_outlined, color: green), title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.subtitle), const SizedBox(height: 3), Text(item.details)]), isThreeLine: true, trailing: IconButton(icon: const Icon(Icons.bookmark_remove_outlined), tooltip: 'Remove saved item', onPressed: () async { await _cache.removeSaved(item.id); if (mounted) setState(() => _refresh++); })));
 }

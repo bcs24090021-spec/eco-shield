@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'data/app_data.dart';
 import 'screens/auth_page.dart';
 import 'screens/check_item_page.dart';
 import 'screens/home_page.dart';
@@ -112,8 +113,14 @@ class _EcoShieldAppState extends State<EcoShieldApp> {
   );
 
   Widget _currentPage() => switch (_tab) {
-    1 => const RecyclingPage(),
-    2 => SubmissionsPage(signedIn: _viewModel.signedIn, submissions: _viewModel.submissions, onSignIn: _openAuth, onCheckItem: _openCheck),
+    1 => RecyclingPage(points: recyclingPoints),
+    2 => SubmissionsPage(
+      signedIn: _viewModel.signedIn,
+      submissions: _viewModel.submissions,
+      onSignIn: _openAuth,
+      onCheckItem: _openCheck,
+      onReportRecycled: _viewModel.reportRecycled,
+    ),
     3 => ProfilePage(signedIn: _viewModel.signedIn, name: _viewModel.userName, email: _viewModel.userEmail, onSignIn: _openAuth, onSignOut: _viewModel.signOut),
     _ => HomePage(onGuide: () => _push(const WasteGuidePage()), onFinder: () => setState(() => _tab = 1), onCheck: _openCheck, onSavedItems: () => _push(const OfflineSavedItemsPage())),
   };

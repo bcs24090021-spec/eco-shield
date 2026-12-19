@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_repository.dart';
 import '../theme.dart';
 
 class AuthPage extends StatefulWidget {
@@ -10,7 +11,7 @@ class AuthPage extends StatefulWidget {
   });
 
   final VoidCallback onSignedIn;
-  final Future<void> Function(
+  final Future<AuthenticationResult> Function(
     String email,
     String password, {
     bool register,
@@ -28,6 +29,8 @@ class _AuthPageState extends State<AuthPage> {
   final _name = TextEditingController();
   final _confirm = TextEditingController();
   bool _register = false;
+  bool _submitting = false;
+  String? _confirmationMessage;
 
   @override
   void dispose() {
@@ -62,6 +65,10 @@ class _AuthPageState extends State<AuthPage> {
           ),
         ),
         const SizedBox(height: 8),
+        if (_confirmationMessage != null) ...[
+          Semantics(liveRegion: true, child: Text(_confirmationMessage!)),
+          const SizedBox(height: 8),
+        ],
         const Text('Use your email and a password of at least 6 characters.'),
         const SizedBox(height: 28),
         if (_register) ...[
@@ -106,12 +113,19 @@ class _AuthPageState extends State<AuthPage> {
         SizedBox(
           width: double.infinity,
           child: FilledButton(
-            onPressed: _submit,
-            child: Text(_register ? 'Create account' : 'Sign in'),
+            onPressed: _submitting ? null : _submit,
+            child: Text(
+              _submitting
+                  ? (_register ? 'Creating account…' : 'Signing in…')
+                  : (_register ? 'Create account' : 'Sign in'),
+            ),
           ),
         ),
         TextButton(
-          onPressed: () => setState(() => _register = !_register),
+          onPressed: _submitting ? null : () => setState(() {
+            _register = !_register;
+            _confirmationMessage = null;
+          }),
           child: Center(
             child: Text(
               _register
@@ -121,7 +135,7 @@ class _AuthPageState extends State<AuthPage> {
           ),
         ),
         TextButton(
-          onPressed: widget.onSignedIn,
+          onPressed: _submitting ? null : widget.onSignedIn,
           child: const Center(child: Text('Continue as Guest')),
         ),
       ],
@@ -129,19 +143,33 @@ class _AuthPageState extends State<AuthPage> {
   );
 
   Future<void> _submit() async {
+    if (_submitting) return;
     if (_register && _password.text != _confirm.text) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Passwords do not match.')));
       return;
     }
+    setState(() => _submitting = true);
     try {
-      await widget.onAuthenticate(
+      final result = await widget.onAuthenticate(
         _email.text,
         _password.text,
         register: _register,
         name: _register ? _name.text : null,
       );
+      if (!mounted) return;
+      if (result == AuthenticationResult.emailConfirmationRequired) {
+        setState(() {
+          _register = false;
+          _password.clear();
+          _confirm.clear();
+          _confirmationMessage =
+              'Check your email for a confirmation link, then sign in. '
+              'If the address is already registered, you can sign in below.';
+        });
+        return;
+      }
     } on FormatException catch (error) {
       final message = error.message;
       final isNetworkError =
@@ -182,7 +210,9 @@ class _AuthPageState extends State<AuthPage> {
         );
       }
       return;
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
-    widget.onSignedIn();
+    if (mounted) widget.onSignedIn();
   }
 }

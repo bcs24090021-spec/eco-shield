@@ -69,6 +69,14 @@ class SubmissionService {
     });
   }
 
+  Future<String> reportRecycled(String id, String material) async {
+    final date = await _client.rpc<String>(
+      'report_recycled',
+      params: {'target_submission_id': id, 'item_material': material},
+    ).timeout(const Duration(seconds: 15));
+    return date;
+  }
+
   Future<List<Submission>> fetchSubmissions() async {
     final user = _client.auth.currentUser;
 
@@ -90,13 +98,13 @@ class SubmissionService {
 
       switch (status) {
         case 'suitable':
-          statusLabel = 'Suitable for recycling';
+          statusLabel = 'Suitable for Recycling';
           break;
         case 'not_suitable':
-          statusLabel = 'Not suitable for recycling';
+          statusLabel = 'Not Suitable for Recycling';
           break;
         default:
-          statusLabel = 'Pending review';
+          statusLabel = 'Pending';
       }
 
       String? imageUrl;
@@ -121,6 +129,9 @@ class SubmissionService {
                   ? 'Review completed.'
                   : 'Our recycling team will review your item shortly.'),
           reviewed,
+          id: row['id'].toString(),
+          canReportRecycling: status == 'suitable',
+          recycledOn: row['recycled_on'] as String?,
           imagePath: imageUrl,
           submittedAt: DateTime.parse(
             row['submitted_at'] as String,

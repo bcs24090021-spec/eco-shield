@@ -4,6 +4,7 @@ import '../data/app_data.dart';
 import '../models/waste.dart';
 import '../services/cache_service.dart';
 import '../theme.dart';
+import '../widgets/waste_guide_card.dart';
 
 class WasteGuidePage extends StatefulWidget {
   const WasteGuidePage({super.key});
@@ -42,7 +43,7 @@ class _WasteGuidePageState extends State<WasteGuidePage> {
               controller: _pageController,
               itemCount: wasteItems.length,
               onPageChanged: (value) => setState(() => _page = value),
-              itemBuilder: (context, index) => Padding(padding: const EdgeInsets.only(right: 12), child: _popularCard(wasteItems[index])),
+              itemBuilder: (context, index) => Padding(padding: const EdgeInsets.only(right: 12), child: _guideCard(wasteItems[index], popular: true)),
             ),
           ),
           const SizedBox(height: 10),
@@ -54,7 +55,7 @@ class _WasteGuidePageState extends State<WasteGuidePage> {
           const SizedBox(height: 12),
           SizedBox(height: 38, child: ListView.separated(scrollDirection: Axis.horizontal, itemCount: categories.length, separatorBuilder: (_, _) => const SizedBox(width: 8), itemBuilder: (context, index) { final category = categories[index]; return ChoiceChip(label: Text(category), selected: _category == category, onSelected: (_) => setState(() => _category = category)); })),
           const SizedBox(height: 14),
-          if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(28), child: Column(children: [Icon(Icons.search_off, size: 46, color: muted), SizedBox(height: 10), Text('No items found', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)), Text('Try a different name or category.', textAlign: TextAlign.center, style: TextStyle(color: muted))])) else ...filtered.map(_guideListCard),
+          if (filtered.isEmpty) const Padding(padding: EdgeInsets.all(28), child: Column(children: [Icon(Icons.search_off, size: 46, color: muted), SizedBox(height: 10), Text('No items found', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)), Text('Try a different name or category.', textAlign: TextAlign.center, style: TextStyle(color: muted))])) else ...filtered.map(_guideCard),
           const SizedBox(height: 12),
           Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFE6F4EA), borderRadius: BorderRadius.circular(16)), child: const Row(children: [Icon(Icons.wifi_off, color: green), SizedBox(width: 10), Expanded(child: Text('Saved guides remain available without an internet connection.', style: TextStyle(fontWeight: FontWeight.w600)))])),
         ],
@@ -62,30 +63,13 @@ class _WasteGuidePageState extends State<WasteGuidePage> {
     );
   }
 
-  Widget _popularCard(Waste item) {
-    final saved = _savedIds.contains('waste-${item.name}');
-    return DecoratedBox(
-      decoration: BoxDecoration(color: item.color.withValues(alpha: .13), borderRadius: BorderRadius.circular(22)),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Align(alignment: Alignment.topRight, child: IconButton(onPressed: () => _save(item), icon: Icon(saved ? Icons.bookmark : Icons.bookmark_add_outlined, color: saved ? Colors.black : ink), tooltip: saved ? 'Saved for offline' : 'Save for offline')),
-          Icon(item.icon, size: 58, color: item.color),
-          const Spacer(),
-          Text(item.name, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: ink)),
-          const SizedBox(height: 4),
-          Text(item.category, style: TextStyle(color: item.color, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Text(item.tip, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted)),
-        ]),
-      ),
-    );
-  }
-
-  Widget _guideListCard(Waste item) {
-    final saved = _savedIds.contains('waste-${item.name}');
-    return Card(child: ListTile(leading: CircleAvatar(backgroundColor: item.color.withValues(alpha: .12), child: Icon(item.icon, color: item.color)), title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Text('${item.category}\n${item.tip}', maxLines: 2, overflow: TextOverflow.ellipsis), isThreeLine: true, trailing: IconButton(onPressed: () => _save(item), icon: Icon(saved ? Icons.bookmark : Icons.bookmark_add_outlined, color: saved ? Colors.black : null), tooltip: saved ? 'Saved for offline' : 'Save for offline')));
-  }
+  Widget _guideCard(Waste item, {bool popular = false}) => WasteGuideCard(
+    item: item,
+    saved: _savedIds.contains('waste-${item.name}'),
+    onSave: () => _save(item),
+    popular: popular,
+    showTip: true,
+  );
 
   Future<void> _save(Waste item) async { await _cache.saveWaste(item); if (!mounted) return; setState(() => _savedIds.add('waste-${item.name}')); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${item.name} saved for offline.'))); }
 }

@@ -37,11 +37,12 @@ class ReferenceDataService {
       return RecyclingPoint(
         row['name'] as String,
         row['address'] as String,
-        'Distance unavailable',
         List<String>.from(row['accepted_materials'] ?? []),
         (row['latitude'] as num).toDouble(),
         (row['longitude'] as num).toDouble(),
         row['phone_number'] as String? ?? 'Not listed',
+        operatorMapUrl: row['operator_map_url'] as String?,
+        googlePlaceId: row['google_place_id'] as String?,
       );
     }).toList();
   }

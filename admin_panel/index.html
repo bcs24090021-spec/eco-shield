@@ -1,121 +1,73 @@
-
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <title>EcoShield Sibu | Admin</title>
-
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-<header>
-    <strong>EcoShield Sibu · Admin Portal</strong>
-    <button id="logout" hidden>Sign out</button>
-</header>
-
-<main>
-
-    <p id="message" role="status"></p>
-
-    <!-- Session restoration loading screen -->
-    <section id="loading" aria-live="polite">
-        <div style="
-            max-width: 440px;
-            margin: 60px auto;
-            padding: 28px;
-            background: white;
-            border-radius: 18px;
-            text-align: center;
-        ">
-            <h2>EcoShield Sibu</h2>
-            <p id="loadingText">
-                Checking administrator session...
-            </p>
-
-            <progress aria-label="Loading"></progress>
-
-            <div>
-                <button id="retry" hidden>
-                    Try again
-                </button>
-            </div>
-        </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EcoShield Sibu | Admin portal</title>
+    <link rel="icon" href="ecoshield_logo.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <body>
+    <section id="loading" class="center">
+      <div class="card">
+        <h2>EcoShield Sibu</h2>
+        <p id="loadText">Checking administrator session…</p>
+        <progress></progress><button hidden id="retry">Try again</button>
+      </div>
     </section>
-
-    <!-- Administrator sign-in page -->
-    <section id="login" hidden>
-
-        <h1>Administrator sign in</h1>
-
+    <section id="login" class="center" hidden>
+      <div class="welcome">
+        <div class="art">
+          <div class="brand"><img src="ecoshield_logo.png" alt="" />EcoShield Sibu</div>
+          <img src="family-recycling.png" alt="Family sorting recyclables" />
+        </div>
         <form id="loginForm">
-
-            <label>
-                Email
-                <input
-                        id="email"
-                        type="email"
-                        required
-                        autocomplete="username">
-            </label>
-
-            <label>
-                Password
-                <input
-                        id="password"
-                        type="password"
-                        required
-                        autocomplete="current-password">
-            </label>
-
-            <button>Sign in</button>
-
+          <div class="eyebrow"><i data-lucide="shield-check"></i> Admin portal</div>
+          <h1>Welcome back</h1>
+          <p>Sign in to manage EcoShield Sibu.</p>
+          <label
+            >Email address<input
+              type="email"
+              id="email"
+              placeholder="you@example.com"
+              autocomplete="username"
+              required
+          /></label>
+          <label
+            >Password<span class="password"
+              ><input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required /><button type="button" id="reveal" aria-label="Show password">
+                <i data-lucide="eye"></i></button></span
+          ></label>
+          <button>Sign in <i data-lucide="arrow-right"></i></button>
         </form>
-
+      </div>
     </section>
-
-    <!-- Administrator dashboard -->
-    <section id="dashboard" hidden>
-
-        <h1>Submission dashboard</h1>
-
-        <div id="stats"></div>
-
-        <div class="toolbar">
-
-            <label>
-                Status
-                <select id="filter">
-                    <option value="all">
-                        All submissions
-                    </option>
-                    <option value="pending">
-                        Pending
-                    </option>
-                    <option value="suitable">
-                        Suitable
-                    </option>
-                    <option value="not_suitable">
-                        Not suitable
-                    </option>
-                </select>
-            </label>
-
-            <button id="refresh">Refresh</button>
-
-        </div>
-
-        <div id="items"></div>
-
-    </section>
-
-</main>
-
-<script type="module" src="app.js"></script>
-
-</body>
+    <div id="portal" hidden>
+      <aside>
+        <div class="brand"><img src="ecoshield_logo.png" alt="" />EcoShield Sibu</div>
+        <nav></nav>
+        <button id="logout"><i data-lucide="log-out"></i>Sign out</button>
+      </aside>
+      <header>
+        <button id="menu" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
+        <h1 id="title"></h1>
+        <button id="refresh" aria-label="Refresh" title="Refresh">
+          <i data-lucide="refresh-cw"></i>
+        </button>
+        <button id="alerts" data-page="items" aria-label="Pending submissions"></button>
+        <button id="profile" data-page="settings"></button>
+      </header>
+      <main></main>
+    </div>
+    <dialog id="detail"></dialog>
+    <dialog id="confirm"></dialog>
+    <p id="message" role="status"></p>
+    <script type="module" src="app.js"></script>
+  </body>
 </html>

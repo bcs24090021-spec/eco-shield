@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../data/app_data.dart';
 import '../models/waste.dart';
@@ -19,6 +21,7 @@ class AppViewModel extends ChangeNotifier {
   String userName = '';
   String userEmail = '';
   final submissions = <Submission>[];
+  int _accountRevision = 0;
 
   Future<void> initialize() async {
     try {
@@ -65,7 +68,15 @@ class AppViewModel extends ChangeNotifier {
   }
 
   Future<void> loadSubmissions() async {
+    if (!signedIn) return;
+    final accountRevision = _accountRevision;
+    final owner = CacheService.activeOwnerId;
     final items = await _submissionService.fetchSubmissions();
+    if (!signedIn ||
+        accountRevision != _accountRevision ||
+        owner != CacheService.activeOwnerId) {
+      return;
+    }
 
     submissions
       ..clear()
@@ -74,19 +85,21 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> authenticate(
+  Future<AuthenticationResult> authenticate(
       String email,
       String password, {
         bool register = false,
         String? name,
       }) async {
-    await _auth.login(
+    final result = await _auth.login(
       email,
       password,
       register: register,
       name: name,
     );
+    if (result == AuthenticationResult.emailConfirmationRequired) return result;
 
+    _accountRevision++;
     signedIn = true;
     submissions.clear();
 
@@ -99,11 +112,13 @@ class AppViewModel extends ChangeNotifier {
     }
 
     notifyListeners();
+    return result;
   }
 
   Future<void> signOut() async {
     await _auth.logout();
 
+    _accountRevision++;
     signedIn = false;
     userName = '';
     userEmail = '';
@@ -126,6 +141,14 @@ class AppViewModel extends ChangeNotifier {
     } catch (error) {
       debugPrint('Local notification failed: $error');
     }
+  }
+
+  Future<String> reportRecycled(String id, String material) async {
+    final date = await _submissionService.reportRecycled(id, material);
+    unawaited(loadSubmissions().catchError((Object error) {
+      debugPrint('Submission refresh failed: $error');
+    }));
+    return date;
   }
 
   Future<void> _loadProfile() async { final profile = await _auth.profile(); userName = profile.name; userEmail = profile.email; }

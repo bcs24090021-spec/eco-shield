@@ -1,6 +1,8 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+enum AuthenticationResult { signedIn, emailConfirmationRequired }
+
 class AuthRepository {
   final SupabaseClient _client = Supabase.instance.client;
 
@@ -18,7 +20,7 @@ class AuthRepository {
     );
   }
 
-  Future<void> login(
+  Future<AuthenticationResult> login(
       String email,
       String password, {
         bool register = false,
@@ -48,16 +50,16 @@ class AuthRepository {
           },
         );
 
-        if (response.session == null) {
-          throw const FormatException(
-            'Check your email to confirm your account, then sign in.',
-          );
+        if (response.session != null) {
+          return AuthenticationResult.signedIn;
         }
+        return AuthenticationResult.emailConfirmationRequired;
       } else {
         await _client.auth.signInWithPassword(
           email: cleanEmail,
           password: password,
         );
+        return AuthenticationResult.signedIn;
       }
     } on AuthException catch (error) {
       throw FormatException(error.message);

@@ -5,11 +5,19 @@ import '../theme.dart';
 import 'submission_detail_page.dart';
 
 class SubmissionsPage extends StatelessWidget {
-  const SubmissionsPage({super.key, required this.signedIn, required this.submissions, required this.onSignIn, required this.onCheckItem});
+  const SubmissionsPage({
+    super.key,
+    required this.signedIn,
+    required this.submissions,
+    required this.onSignIn,
+    required this.onCheckItem,
+    required this.onReportRecycled,
+  });
   final bool signedIn;
   final List<Submission> submissions;
   final VoidCallback onSignIn;
   final VoidCallback onCheckItem;
+  final Future<String> Function(String id, String material) onReportRecycled;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +53,10 @@ class SubmissionsPage extends StatelessWidget {
   Widget _submissionCard(BuildContext context, Submission submission) {
     final hasImage = submission.imagePath != null;
     final statusColor = submission.reviewed ? green : const Color(0xFFE19A16);
-    return Card(color: Colors.white, elevation: 0, margin: const EdgeInsets.only(bottom: 12), child: InkWell(borderRadius: BorderRadius.circular(12), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SubmissionDetailPage(submission: submission))), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [ClipRRect(borderRadius: BorderRadius.circular(12), child: Container(width: 68, height: 68, color: const Color(0xFFE8F2EA), child: hasImage ?
+    return Card(color: Colors.white, elevation: 0, margin: const EdgeInsets.only(bottom: 12), child: InkWell(borderRadius: BorderRadius.circular(12), onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SubmissionDetailPage(
+      submission: submission,
+      onReportRecycled: (material) => onReportRecycled(submission.id, material),
+    ))), child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [ClipRRect(borderRadius: BorderRadius.circular(12), child: Container(width: 68, height: 68, color: const Color(0xFFE8F2EA), child: hasImage ?
     Image.network(
       submission.imagePath!,
       fit: BoxFit.cover,

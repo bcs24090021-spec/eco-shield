@@ -10,6 +10,8 @@ import '../models/saved_item.dart';
 import '../models/waste.dart';
 
 class CacheService {
+  static const _recyclingDirectoryVersion = 3;
+
   static String get activeOwnerId {
     final userId = Supabase.instance.client.auth.currentSession?.user.id;
 
@@ -53,6 +55,7 @@ class CacheService {
     final db = await _database();
 
     final payload = jsonEncode({
+      'recycling_directory_version': _recyclingDirectoryVersion,
       'waste': wasteItems
           .map(
             (item) => {
@@ -72,6 +75,8 @@ class CacheService {
               'longitude': point.longitude,
               'accepts': point.accepts,
               'phoneNumber': point.phoneNumber,
+              'operatorMapUrl': point.operatorMapUrl,
+              'googlePlaceId': point.googlePlaceId,
             },
           )
           .toList(),
@@ -181,16 +186,20 @@ class CacheService {
       return RecyclingPoint(
         point['name'] as String,
         point['address'] as String,
-        'Distance unavailable',
         List<String>.from(point['accepts'] ?? []),
         (point['latitude'] as num).toDouble(),
         (point['longitude'] as num).toDouble(),
         point['phoneNumber'] as String? ?? 'Not listed',
+        operatorMapUrl: point['operatorMapUrl'] as String?,
+        googlePlaceId: point['googlePlaceId'] as String?,
       );
     }).toList();
 
     wasteItems = cachedWaste;
-    recyclingPoints = cachedPoints;
+    // Older builds cached a different set of centres and pin coordinates.
+    if (data['recycling_directory_version'] == _recyclingDirectoryVersion) {
+      recyclingPoints = cachedPoints;
+    }
 
     return true;
   }
